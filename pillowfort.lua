@@ -449,8 +449,10 @@ wget.callbacks.get_urls = function(file, url, is_css, iri)
         if string.match(url, "^https?://www%.pillowfort%.social/posts/[0-9]+/" .. list .. "$")
           or string.match(url, "^https?://www%.pillowfort%.social/posts/[0-9]+/" .. list .. "%?" .. data["parameter"] .. "=[0-9]+$") then
           json = cjson.decode(html)
-          for page=1,math.ceil(json[data["total"]] / data["size"]) do
-            check("https://www.pillowfort.social/posts/" .. item_value .. "/" .. list .. "?" .. data["parameter"] .. "=" .. tostring(page))
+          if json[data["total"]] ~= cjson.null then
+            for page=1,math.ceil(json[data["total"]] / data["size"]) do
+              check("https://www.pillowfort.social/posts/" .. item_value .. "/" .. list .. "?" .. data["parameter"] .. "=" .. tostring(page))
+            end
           end
           if list == "reblogs" and json["reblog_batch"] ~= cjson.null then
             for _, row in ipairs(json["reblog_batch"]) do
@@ -632,7 +634,8 @@ wget.callbacks.write_to_warc = function(url, http_stat)
             return false
           end
           rows = json[data["rows"]]
-          if type(json[data["total"]]) ~= "number" then
+          if type(json[data["total"]]) ~= "number"
+            and json[data["total"]] ~= cjson.null then
             return false
           end
           break
